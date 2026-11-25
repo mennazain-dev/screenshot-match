@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use TanStack file routes with thin route wrappers and MVC-style models, views, controllers, services and Zustand stores, because the host requires TanStack and isolated domain logic supports later integration.
+- Keep this prototype entirely browser-local with hydrated Zustand persistence and no network order submission, because the requested scope is a frontend demo.
+- Define semantic visual tokens in the existing Tailwind v4 entry stylesheet, because the host requires that stylesheet for theme compilation.
