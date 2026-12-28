@@ -13,12 +13,17 @@ export function safeQuantity(quantity: number, stock: number) {
 }
 
 export function normalizePhone(value: string) {
-  const phone = value.replace(/[\s()-]/g, '');
-  return /^\+?[1-9]\d{6,14}$/.test(phone) ? phone : null;
+  const phone = value.trim().replace(/[\s()-]/g, '');
+  return /^(?:\+?[1-9]\d{6,14}|01[0125]\d{8})$/.test(phone) ? phone : null;
+}
+
+export function validPhone(value: string) {
+  return normalizePhone(value) !== null;
 }
 
 export function validWhatsapp(number: string) {
-  return normalizePhone(number) !== null;
+  const phone = normalizePhone(number);
+  return phone !== null && /^\+?[1-9]\d{6,14}$/.test(phone);
 }
 
 export function validSocialUrl(value: string, network: 'facebook' | 'instagram') {
@@ -33,6 +38,16 @@ export function validSocialUrl(value: string, network: 'facebook' | 'instagram')
     return false;
   }
 }
+
+export const storeSettingsSchema = z.object({
+  customerService: z.string().trim().max(24).refine((value) => !value || validPhone(value)),
+  vodafoneCash: z.string().trim().max(24).refine((value) => !value || validPhone(value)),
+  instapay: z.string().trim().max(80),
+  whatsapp: z.string().trim().max(24).refine((value) => !value || validWhatsapp(value)),
+  facebook: z.string().trim().max(2048).refine((value) => !value || validSocialUrl(value, 'facebook')),
+  instagram: z.string().trim().max(2048).refine((value) => !value || validSocialUrl(value, 'instagram')),
+  deliveryDays: z.string().trim().min(1).max(40),
+});
 
 export function isValidContactAttachment(file: Pick<File, 'type' | 'size'>) {
   return ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) && file.size <= 5_000_000;
@@ -50,7 +65,7 @@ export type CheckoutValues = z.input<typeof checkoutSchema>;
 export const contactSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
-  phone: z.string().trim().regex(/^\+?[\d\s()-]{8,18}$/),
+  phone: z.string().trim().min(8).max(18).refine(validPhone),
   address: z.string().trim().max(240),
   message: z.string().trim().min(10).max(2000),
 });

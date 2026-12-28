@@ -5,7 +5,7 @@ import { initialProducts } from '@/services/catalog';
 import { safeQuantity, cartTotal } from '@/services/shop';
 interface ShopState { language:Language; products:Product[]; cart:CartItem[]; orders:Order[]; settings:Settings; setLanguage:(l:Language)=>void; add:(id:string)=>boolean; quantity:(id:string,n:number)=>void; remove:(id:string)=>void; saveProduct:(p:Product)=>void; deleteProduct:(id:string)=>void; review:(id:string,r:Review)=>void; saveSettings:(s:Settings)=>void; setStatus:(id:string,s:OrderStatus)=>void; checkout:(customer:Order['customer'])=>Order|null; }
 type PersistedShopState = Partial<ShopState> & { settings?: Partial<Settings> };
-const defaultSettings: Settings = { customerService:'', whatsapp:'', facebook:'', instagram:'', deliveryDays:'2–4' };
+const defaultSettings: Settings = { customerService:'01201666138', vodafoneCash:'01201666138', instapay:'', whatsapp:'', facebook:'', instagram:'', deliveryDays:'2–4' };
 export const useShop = create<ShopState>()(persist((set,get)=>({
  language:'ar', products:initialProducts, cart:[], orders:[], settings:defaultSettings,
  setLanguage:language=>set({language}),
@@ -22,6 +22,12 @@ export const useShop = create<ShopState>()(persist((set,get)=>({
  skipHydration:true,
  merge:(persisted,current)=>{
   const saved=persisted as PersistedShopState;
-  return {...current,...saved,settings:{...current.settings,...saved.settings}};
+  const savedSettings=saved.settings ?? {};
+  const settings={...current.settings,...savedSettings};
+  if(!('vodafoneCash' in savedSettings)){
+   if(!settings.customerService) settings.customerService=current.settings.customerService;
+   settings.vodafoneCash=current.settings.vodafoneCash;
+  }
+  return {...current,...saved,settings};
  },
 }));

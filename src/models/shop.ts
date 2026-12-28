@@ -6,4 +6,4 @@ export interface Product { id: string; name: LocalText; description: LocalText; 
 export interface CartItem { productId: string; quantity: number; }
 export type OrderStatus = 'new' | 'processing' | 'completed' | 'cancelled';
 export interface Order { id: string; createdAt: string; items: { name: LocalText; quantity: number; price: number }[]; total: number; customer: { name: string; phone: string; address: string; notes: string }; status: OrderStatus; }
-export interface Settings { customerService: string; whatsapp: string; facebook: string; instagram: string; deliveryDays: string; }
+export interface Settings { customerService: string; vodafoneCash: string; instapay: string; whatsapp: string; facebook: string; instagram: string; deliveryDays: string; }
